@@ -310,6 +310,12 @@ Tool-specific, but they recur on every site. Connecting a project to Webflow in 
 - `insert_in_slot` resolves slots by **name, first match** — duplicate slot names make slots 2+ unreachable headlessly (tested every workaround; none work).
 - A page at Webflow's **20 Collection List cap** (Navigation/Footer included) rejects every component insert, even ones with no CMS.
 - There is no page delete via MCP — disposable test pages are deleted in the Designer. Build on `draft:true` duplicates of the Starter, never publish.
+- **Combo chains must exist before `set_style` can apply them**, even for a stack of existing globals (`text-size-medium text-color-muted` fails until that chain is created with `create_style` + `parent_style_names` and empty properties). `query_styles` `name_path` is a substring match, so check the exact chain.
+- **Reference fields bind through the sub-field**: a CMS Reference field id alone is "incompatible"; `get_bindable_sources` lists the referenced item's fields as `<refFieldId>:::<subFieldId>` (bind to `Category (single) > Name`, not `Category (single)`). The element builder cannot bind a CMS field at creation inside a Collection Item ("not inside a CMS context"): create the element, then bind with `set_settings`.
+- `HtmlEmbed` via the element builder works with `settings: [{key: "code", static_text: {value: "<svg …>"}}]`. `move_element` works inside a component definition with `scope_component_id`.
+- **Slider settings are Designer-only**: autoplay, delay, infinite loop, animation, nav shape and nav numbers are not exposed. Never set `display: grid/flex` on a SliderSlide (breaks the slider); put layout on an inner wrapper. `.w-slider-dot` styling needs custom code.
+- **Interactions (IX3) via `data_interactions_tool`**: `timing.ease` is an integer index (0 linear, 2 power1.out, 30 sine.inOut), `timing.position` offsets an action on the timeline, `settings: {repeat: -1}` loops, `wf:load` has no target, a hover pair is two timelines with `pluginConfig.eventMode` `enter`/`leave`, and `filterContext {relationship: "within", filterBy: ["wf:class", [classId]]}` scopes the target to the hovered item. Runtime behaviour still needs a Preview check.
+- Text colour utilities: a prototype's "muted" paragraphs need an existing `text-color-*` utility linked to the mode's Text Muted token; create it once (`text-color-muted`), then the chains that stack it.
 - `get_all_elements{depth:2}` can stop above sections nested in a wrapper — use depth 3 for page reads and verification. `insert_in_element` without `return_component_info` still returns element ids at ~1/40th the payload.
 
 ## 20 · Units — which unit, when
@@ -409,3 +415,38 @@ Build for the client managing the site **after you're gone**: they compose pages
 > Add a "Webflow · Client-First" section to this design system's guide. All Webflow builds follow the Webflow Client-First Reference at https://github.com/one4four/webflow-client-first. The full spec is in README.md and CLAUDE.md there; link the repo in the section. Record: (1) page structure is page-wrapper → main-wrapper → section_[name] → padding-global → container-* → padding-section-*; (2) never create a new class when a Client-First utility or documented pattern exists; (3) colours, fonts and radii link variables, never raw values: map this brand's tokens into Primitives → Color Schemes 1–5, Typography and UI Styles; (4) custom classes are [component]_[element], lowercase, is-* combos for variants; (5) mockups only need to be visually correct; exact Client-First naming applies when converting to Webflow. For every other rule, read the repo. Don't copy it here.
 
 **Updating.** Rules change in this repo only. Brands link it rather than copying rules, so there's nothing to push to each brand after an edit. Project copies made from the template carry the rule files; run `scripts/pull-standard.sh` in a copy to bring it up to date, review the diff, and commit.
+
+## 23 · Prototype fidelity, and the Designer pass
+A code prototype (an HTML/CSS mockup, a Claude Design export, a Figma dev-mode CSS dump) is a complete spec. Every property in it is a requirement. Past builds drifted because the build was done from memory of the prototype, "element exists" was reported as built, copy was invented to fill gaps, and the API-impossible items surfaced only when the user compared screenshots.
+
+### 23a · Extract first
+Before the first element of a section is created:
+1. Read the prototype fresh, in the same turn (CLAUDE.md process rule 1).
+2. For that section, extract a **property checklist**: one line per class or element, with every value: display/grid tracks, gaps, padding, sizes, min-heights, aspect ratios, colours (and which token each maps to), radius, borders, shadows, font size/weight/line-height/letter-spacing/transform, opacity, transitions, animations (duration, easing, delay, repeat), hover/current/active states, breakpoints, item counts, image crops and asset ids, copy verbatim.
+3. Save it to the project files (`<project>/<page>/<section>-checklist.md`). It is the acceptance test for the section.
+
+### 23b · Build from the list, then diff
+- Build from the checklist, never from the screenshot or memory. Every value lands as a native style, a linked token or a documented gap.
+- After the build, **read back** every class (`query_styles` with properties and breakpoints) and every element (`query_elements` with children) and diff against the checklist line by line.
+- Post the diff. Three statuses only:
+  - **built and diffed**: every line matches, or maps to a token with the same value.
+  - **built with named gaps**: each gap listed as `class.property: prototype value vs built value, why`.
+  - **blocked**: what and why, with the Designer click or the decision needed.
+- "Done" is said only after the user has seen it on canvas or in Preview. Until then it is "built and diffed, not visually verified".
+- No invented copy, labels, counters or placeholder text. If the prototype shows "01 / 04", that is the text. If a value is missing from the prototype, it is a question, not a guess.
+
+### 23c · API-impossible items, named up front
+Before the build, list what the API will not reach on this section, with the Designer click list for each. Known so far: Slider settings (autoplay, delay, loop, animation, nav numbers/shape), tab Current state, element ids that hit a component-map conflict, image props on component instances, date formats on CMS bindings, interactions the API rejects, visual QA at every breakpoint. The user then knows what the API pass delivers and what the Designer pass finishes.
+
+### 23d · Custom code is a presented choice
+When native cannot reach a behaviour, say so with the native attempt and its gap, then offer the smallest snippet with a comment saying what it does and why it is not native. Build it only after the user approves that snippet. Mirror it to a project file and name the page/location it is pasted into.
+
+### 23e · The Designer pass (Claude sidebar inside the Webflow Designer)
+The Designer has its own Claude sidebar with direct control of the canvas, Style panel and Settings panels, but no context from the project thread. It is the second half of every build, not a fallback.
+
+- **Every audit and build pass ends with a Designer pass list.** It holds the API-impossible items, the custom-code paste, and the visual QA, in build order.
+- **Each item is a self-contained prompt**, written with `docs/designer-sidebar-handoff.md`. The sidebar Claude knows nothing about the thread, so each prompt carries: site and page, the exact element (Navigator name, class list, parent section), the exact property and value (with token names where one exists), the breakpoint, what not to touch, and an acceptance check the user can see on canvas.
+- **One project-context block** at the top of the first prompt in a session: Client-First naming, the "(new)" token collections, build rules (native first, variables not hexes, no padding in Custom Properties, never publish), the mockup link, and the known client edits not to overwrite. Keep the block in the project files (`<project>/designer-context.md`) and paste it, don't retype it.
+- **When to go to the Designer pass instead of the API**: the item is in 23c; or the API has failed twice on the same element; or the change is visual tuning that needs the canvas (spacing by eye, slider timing, interaction feel). State which reason applies.
+- **Verification stays in the thread.** After the Designer pass, read the affected classes and elements back through the API and post the diff again. The Designer pass is not finished until the thread has confirmed it.
+
