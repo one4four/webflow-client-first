@@ -65,6 +65,12 @@ Missing any one is a defect to report in chat — never a silent "owed later" li
 4. **Report defects in chat, in the turn they happen** — with the exact Designer click needed. Never bury an owed item in a plan file.
 5. Webflow MCP/API gotchas (`set_style` replaces the class list, `grid-row-gap` not `row-gap`, longhands only, no variable creation via API …) are in `README.md` §19 — read it before any API build.
 6. **Connect each project on its own.** Before the first MCP/API build on a site, set up a project-scoped Webflow server per `docs/webflow-project-connection.md`; never repoint the shared claude.ai connector.
+7. **A code prototype (HTML/CSS mockup, Claude Design export) is the spec, down to the property.** Before building a section, extract its CSS into a per-section property checklist (layout, sizes, colours, radius, shadow, borders, type, spacing, states, transitions, breakpoints, counts, assets) and keep it in a project file. Build from that list, never from memory or the screenshot. (README §23)
+8. **Build, then diff, then report.** After building, read every class and element back and compare property by property against the checklist. The report to the user is the diff, in one of three statuses: **built and diffed** (every property matches or is deliberately mapped to a token), **built with named gaps** (each gap listed with its exact value), or **blocked** (why, and the Designer click or decision needed). "Element exists" is never "built"; "done" is said only after the user has seen it on canvas or in Preview.
+9. **Never invent or simplify silently.** No invented copy, labels, counters or placeholder text; no dropped states, hover effects, animations, breakpoints or items; no "close enough" value. If the prototype has it, it is on the checklist, and a miss is a named gap.
+10. **Name the API-impossible items before the build, not after.** Slider settings, tab current state, element ids that conflict, image props, interactions the API rejects, date formats: list them up front with their Designer click list, so the user knows what the API pass will and will not deliver.
+11. **Custom code is a presented choice, never a default.** When native cannot reach a prototype behaviour, say so with the native attempt and its gap, then offer the smallest snippet. Build it only after the user approves that snippet; mirror it to a project file with a comment saying why it is not native.
+12. **Designer sidebar Claude is a build step, not a fallback.** Every audit and every build pass ends with a "Designer pass" list: anything the API cannot do, plus the visual QA. Hand it over as self-contained prompts per `docs/designer-sidebar-handoff.md` (site, page, element, class, token names, exact values, acceptance check), never as a loose list. (README §23)
 
 ## Built for handoff (doctrine)
 These sites are handed to the client to manage.
@@ -85,8 +91,9 @@ These sites are handed to the client to manage.
 - No abbreviations, no shorthand. Read a class name and know its purpose.
 
 ## Source of truth
-- `README.md` is the **only** source of rules: structure, type scale, spacing scale, buttons, forms, utilities, breakpoints, variables, class policy, handoff doctrine, container vocabulary (§17), section backgrounds (§18), Webflow API gotchas (§19), units + font-size tiers (§20), section components + client editing (§21), repo layout + brand wiring (§22).
+- `README.md` is the **only** source of rules: structure, type scale, spacing scale, buttons, forms, utilities, breakpoints, variables, class policy, handoff doctrine, container vocabulary (§17), section backgrounds (§18), Webflow API gotchas (§19), units + font-size tiers (§20), section components + client editing (§21), repo layout + brand wiring (§22), prototype fidelity + the Designer pass (§23).
 - `views/Style Guide.html` and `views/Build Standards.html` are visual renderings of the README. If one disagrees with the README, the README wins.
 - `docs/webflow-project-connection.md` is the per-project Webflow connection setup (procedure, not build rules). `PROJECT.md` holds the one project's details in a copy.
+- `docs/designer-sidebar-handoff.md` is the prompt template for the Claude sidebar inside the Webflow Designer (the Designer pass).
 - `reference/` (SML page/section builder) is comparison material only. Never follow it as a rule.
 - Canon: Finsweet Client-First docs (finsweet.com/client-first/docs) + Relume Style Guide for Webflow. Relume's guide = Client-First with a differently organized style-guide page; components in Relume Library follow the naming used here.
