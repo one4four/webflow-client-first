@@ -10,4 +10,5 @@ description: Blake's (One4Four) Webflow build standard — Finsweet Client-First
 3. The `views/` HTML files are visual renderings for people. Don't read rules from them.
 4. `reference/` is comparison material only. Never follow it.
 5. Starting a new project or connecting one to Webflow: follow "New project setup" in `CLAUDE.md` (it runs `scripts/new-project.sh`, then `docs/webflow-project-connection.md`). In a project copy, read `PROJECT.md` for the site details.
-6. Mockups only need to look right for the brand. Exact Client-First naming applies when converting to Webflow.
+6. Custom code: every approved snippet is a source file in `custom-code/` and a card on the project's Custom Code Snippets page. Follow `docs/custom-code-snippets.md` whenever code is added, changed, retired or found in Webflow.
+7. Mockups only need to look right for the brand. Exact Client-First naming applies when converting to Webflow.

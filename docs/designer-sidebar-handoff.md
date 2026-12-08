@@ -41,7 +41,7 @@ Examples of items that belong here:
 - Element ids the API cannot set (component-map conflict).
 - Image props on component instances.
 - CMS date format on a bound text block.
-- Approved custom code: "Page settings > Custom code > Before </body>, paste exactly:" then the snippet.
+- Approved custom code: point to its card on the Custom Code Snippets page by id ("paste card {D} into Home > Page settings > Custom code > Before </body>, replacing the whole field") rather than retyping the snippet in the prompt.
 - Visual QA: "Open Preview at Desktop, Tablet, Mobile landscape, Mobile portrait. For each, compare <section> with the mockup link and tell me every difference you see, as class.property: mockup vs canvas."
 
 ## After the Designer pass

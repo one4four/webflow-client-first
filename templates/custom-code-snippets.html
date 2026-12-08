@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Code Snippets</title>
+<!--
+  Custom Code Snippets page (standard: docs/custom-code-snippets.md).
+  Self-contained: every snippet is inlined in the JSON block below, so the page works
+  opened from disk, as a Claude artifact, or anywhere else. Regenerate it with
+  scripts/build-snippets.py; never edit snippet code here by hand.
+-->
+<style>
+  :root{--ink:#1d1b22;--muted:#5e5a68;--line:#d9d6e0;--card:#ffffff;--bg:#f5f4f8;--accent:#736c88;--code-bg:#1d1b22;--code-ink:#ecebf1;--warn:#b7791f;--over:#b42318;--ok:#2f7d4f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 24px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent);margin-bottom:8px}
+  h1{margin:0 0 10px;font-size:36px;line-height:1.1}
+  .intro{margin:0;max-width:720px;color:var(--muted)}
+  .stamp{margin-top:10px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+  .steps{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:28px}
+  .steps h2{margin:0 0 8px;font-size:16px}
+  .steps ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+  .group{margin-bottom:32px}
+  .group h2{margin:0 0 12px;font-size:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+  .card-body{padding:16px 18px 14px}
+  .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .num{font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
+  .card h3{margin:0;font-size:17px}
+  .badge{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:#ebe9f0;color:var(--ink)}
+  .badge.needs{background:#fdf0d5;color:#7a4b00}
+  .badge.pasted{background:#dcefe3;color:#1d5a36}
+  .badge.over{background:#fbe0dd;color:var(--over)}
+  .dest{margin-top:8px;font-size:13.5px}
+  .note{margin-top:4px;font-size:13px;color:var(--muted)}
+  .bar{margin-top:10px;height:6px;border-radius:3px;background:#ebe9f0;overflow:hidden}
+  .bar>div{height:100%;background:var(--ok)}
+  .actions{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  button{font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;padding:10px 18px;border:1px solid var(--ink);border-radius:6px;cursor:pointer;background:var(--ink);color:#fff}
+  button:hover{background:var(--accent);border-color:var(--accent)}
+  button.secondary{background:transparent;color:var(--ink)}
+  button.secondary:hover{background:#ebe9f0;color:var(--ink);border-color:var(--ink)}
+  .meta{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+  pre{margin:0;max-height:220px;overflow:auto;background:var(--code-bg);color:var(--code-ink);padding:14px 16px;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;border-top:1px solid var(--line)}
+  footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .empty{padding:24px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">Webflow build</div>
+    <h1>Custom Code Snippets</h1>
+    <p class="intro" id="intro">Every piece of custom code this site uses, in one place. Press Copy, then paste into the field named on the card. Cards marked "Replace the whole field" hold the full contents of that field: select all in the destination, then paste.</p>
+    <div class="stamp" id="stamp"></div>
+  </header>
+  <section class="steps" id="steps" hidden>
+    <h2>How to paste</h2>
+    <ol id="steps-list"></ol>
+  </section>
+  <div id="groups"></div>
+  <footer id="footer"></footer>
+</div>
+
+<script type="application/json" id="snippet-data">/*__SNIPPET_DATA__*/</script>
+<script>
+(function () {
+  var data;
+  try { data = JSON.parse(document.getElementById('snippet-data').textContent); }
+  catch (e) { data = null; }
+  var groupsEl = document.getElementById('groups');
+  if (!data || !data.snippets || !data.snippets.length) {
+    groupsEl.innerHTML = '<div class="empty">No snippets yet. Add them to custom-code/snippets.json and run scripts/build-snippets.py.</div>';
+    return;
+  }
+  var LIMIT = data.limit || 50000;
+  var store = (function () { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch (e) { return null; } })();
+  var keyBase = 'snippets:' + (data.project || 'site') + ':';
+
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+  if (data.project) document.title = data.project + ' | Custom Code Snippets';
+  document.getElementById('eyebrow').textContent = (data.project || 'Webflow build') + (data.site ? ' | ' + data.site : '');
+  if (data.intro) document.getElementById('intro').textContent = data.intro;
+  document.getElementById('stamp').textContent = 'Built ' + (data.built || '') + (data.sourceNote ? ' from ' + data.sourceNote : '') + ' | field limit ' + LIMIT.toLocaleString() + ' characters';
+  if (data.steps && data.steps.length) {
+    var ol = document.getElementById('steps-list');
+    data.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+    document.getElementById('steps').hidden = false;
+  }
+  if (data.footer) document.getElementById('footer').textContent = data.footer;
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
+    } else { fallback(text, done); }
+  }
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  var groups = [];
+  data.snippets.forEach(function (s) {
+    var g = s.group || 'Snippets';
+    var found = groups.filter(function (x) { return x.name === g; })[0];
+    if (!found) { found = { name: g, items: [] }; groups.push(found); }
+    found.items.push(s);
+  });
+
+  groups.forEach(function (g) {
+    var sec = el('section', 'group');
+    sec.appendChild(el('h2', null, g.name));
+    var grid = el('div', 'grid');
+    g.items.forEach(function (s) {
+      var code = s.code || '';
+      var len = code.length;
+      var over = len > LIMIT;
+      var h = hash(code);
+      var key = keyBase + s.id;
+      var card = el('div', 'card');
+      var body = el('div', 'card-body');
+      var row = el('div', 'title-row');
+      row.appendChild(el('span', 'num', '{' + s.id + '}'));
+      row.appendChild(el('h3', null, s.title));
+      var badge = el('span', 'badge');
+      function paint() {
+        var pastedHash = store ? store.getItem(key) : null;
+        if (over) { badge.className = 'badge over'; badge.textContent = 'Over limit'; }
+        else if (!store) { badge.className = 'badge'; badge.textContent = s.updated ? 'updated ' + s.updated : 'ready'; }
+        else if (pastedHash === h) { badge.className = 'badge pasted'; badge.textContent = 'Pasted'; }
+        else { badge.className = 'badge needs'; badge.textContent = pastedHash ? 'Changed, re-paste' : 'Needs paste'; }
+      }
+      paint();
+      row.appendChild(badge);
+      body.appendChild(row);
+      var dest = el('div', 'dest');
+      dest.appendChild(el('strong', null, 'Paste into: '));
+      dest.appendChild(document.createTextNode(s.dest + (s.mode === 'replace' ? ' Replace the whole field.' : s.mode === 'add' ? ' Add to what is there; do not replace.' : '')));
+      body.appendChild(dest);
+      if (s.note) body.appendChild(el('div', 'note', s.note));
+      var bar = el('div', 'bar'); var fill = el('div');
+      fill.style.width = Math.min(100, len / LIMIT * 100).toFixed(1) + '%';
+      fill.style.background = over ? 'var(--over)' : len > LIMIT * 0.85 ? 'var(--warn)' : 'var(--ok)';
+      bar.appendChild(fill); body.appendChild(bar);
+      var actions = el('div', 'actions');
+      var btn = el('button', null, 'Copy');
+      btn.addEventListener('click', function () {
+        copyText(code, function () {
+          btn.textContent = 'Copied';
+          clearTimeout(btn._t); btn._t = setTimeout(function () { btn.textContent = 'Copy'; }, 2500);
+        });
+      });
+      actions.appendChild(btn);
+      if (store) {
+        var mark = el('button', 'secondary', 'Mark pasted');
+        mark.addEventListener('click', function () { store.setItem(key, h); paint(); });
+        actions.appendChild(mark);
+      }
+      actions.appendChild(el('span', 'meta', len.toLocaleString() + ' / ' + LIMIT.toLocaleString() + ' chars | ' + code.split('\n').length + ' lines' + (s.sources ? ' | ' + s.sources.join(', ') : '')));
+      body.appendChild(actions);
+      card.appendChild(body);
+      card.appendChild(el('pre', null, code));
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    groupsEl.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>
