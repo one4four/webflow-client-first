@@ -1,0 +1,9 @@
+{
+  "project": "{{PROJECT_NAME}}",
+  "site": "{{WEBFLOW_SITE_NAME}}",
+  "limit": 50000,
+  "intro": "",
+  "steps": [],
+  "footer": "",
+  "snippets": []
+}

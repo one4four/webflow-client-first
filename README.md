@@ -12,7 +12,8 @@ This repo is the starter for every new Webflow project. Each project gets its ow
 4. **Open the Bridge App.** Open the site in the Webflow Designer, press **E**, and launch the **MCP Bridge App**. Leave it open while Claude builds.
 5. **Let Claude finish.** Ask Claude to "finish the new project setup". It runs the four connection tests, records the site id in `PROJECT.md`, and commits.
 6. **Start the site** from the Relume Style Guide (Client-First), per §1 and `CLAUDE.md`.
-7. **If CI will talk to Webflow** (for example a DevLink export workflow), add the site token as a GitHub Actions secret named `WEBFLOW_API_TOKEN` on that repo. A token kept only in Supabase Vault is not visible to GitHub Actions.
+7. **Custom code page.** The setup script also starts `custom-code/` and the Custom Code Snippets page. Every approved snippet goes there (`docs/custom-code-snippets.md`).
+8. **If CI will talk to Webflow** (for example a DevLink export workflow), add the site token as a GitHub Actions secret named `WEBFLOW_API_TOKEN` on that repo. A token kept only in Supabase Vault is not visible to GitHub Actions.
 
 Project-specific notes go in `PROJECT.md`, never in the rule files, so `scripts/pull-standard.sh` can refresh `CLAUDE.md`, `README.md`, `docs/` and `views/` from this starter whenever the standard changes. Full connection details and limits: `docs/webflow-project-connection.md`.
 
@@ -238,7 +239,7 @@ These sites get handed to the client to manage. Every build decision is judged o
 - **Animations are Webflow Interactions** — not GSAP, not a script, not a CSS keyframe block in an embed, unless the effect is genuinely impossible natively. An interaction is visible, editable and disable-able by the client in the Designer; a scripted animation is a black box they will eventually break and can't fix.
 
 ### 15a · Webflow-native first — hard rules
-- **No new custom code** — no HtmlEmbeds, style tags or JS — unless the user approves that specific snippet first. When approved it lives in ONE known place (site head/footer code, or one named page embed) and is mirrored to a file in the project.
+- **No new custom code** — no HtmlEmbeds, style tags or JS — unless the user approves that specific snippet first. When approved it lives in ONE known place (site head/footer code, or one named page embed) and is mirrored to a readable file in `custom-code/` with a card on the project's **Custom Code Snippets page** (`docs/custom-code-snippets.md`): Copy button, exact "Paste into" path, size against Webflow's 50,000-character field limit. Every code change rebuilds that page in the same turn and names the cards to re-paste.
 - **Every state must be visible in the Designer natively.** Interactive states are combo classes (`is-active` etc.) carrying real Designer properties; the first/default state renders with JS off. Embed-only CSS states are a defect.
 - **Every CTA is the Button component** — never a styled TextLink, div or anchor embed.
 - **Icons come only from the approved SVG icon-asset set** — never legacy PNGs, never improvised glyphs. Missing asset → upload it or stop and say so; never substitute.
@@ -305,7 +306,7 @@ Tool-specific, but they recur on every site. Connecting a project to Webflow in 
 - Build wrappers as `DivBlock`, never `DOM` (DOM rejects image/link binding on children).
 - Collection lists: type `CMSCollection`; bind with `set_settings` key `source` + `{"collectionId": …}` on the WRAPPER; images bind via `assetId`.
 - Delete is `remove_element`. Interactions, Lightbox media, Background Video and YouTube URLs cannot be authored via API. Pseudo overrides (`first-child`) can; `box-decoration-break` cannot.
-- If the Custom Code API returns 406/404, hand the approved snippet to the user for a manual paste and mirror it to a project file — never leave it unrecorded.
+- If the Custom Code API returns 406/404, hand the approved snippet to the user for a manual paste from the Custom Code Snippets page — never leave it unrecorded.
 - **Component props via MCP**: rich-text props take plain text only (`\n\n` = new paragraph; headings, bold, links, lists and markdown don't survive). Image props have no write type — placeholders stay until the Designer. `visibility` props ARE writable (as boolean). `headingTag` and conditional-visibility props: don't write.
 - `insert_in_slot` resolves slots by **name, first match** — duplicate slot names make slots 2+ unreachable headlessly (tested every workaround; none work).
 - A page at Webflow's **20 Collection List cap** (Navigation/Footer included) rejects every component insert, even ones with no CMS.
@@ -407,6 +408,8 @@ Build for the client managing the site **after you're gone**: they compose pages
 - `PROJECT.md`: the one project-specific file (site, slug, ids, test results, notes). Placeholders in the starter; filled by `scripts/new-project.sh`.
 - `templates/`: `mcp.json` and `PROJECT.md` templates the setup script fills.
 - `scripts/new-project.sh`: writes `.mcp.json` and `PROJECT.md` for a new copy. `scripts/pull-standard.sh`: refreshes the rule files in a copy from this starter.
+- `docs/custom-code-snippets.md`: the Custom Code Snippets page standard. `templates/custom-code-snippets.html` and `templates/snippets.json` are its page and manifest templates; `scripts/build-snippets.py` builds `custom-code/snippets.html` in a copy.
+- `custom-code/` (in a copy only): readable custom-code sources, `snippets.json`, and the generated `snippets.html`.
 - `docs/webflow-project-connection.md`: per-project Webflow connection setup for Claude Code (project-scoped hosted MCP server, OAuth sign-in, Bridge App, test, limits). Do it once per project before any MCP/API build.
 - `reference/`: third-party material kept for comparison only (SML page/section builder). Never a source of rules.
 
@@ -439,7 +442,7 @@ Before the first element of a section is created:
 Before the build, list what the API will not reach on this section, with the Designer click list for each. Known so far: Slider settings (autoplay, delay, loop, animation, nav numbers/shape), tab Current state, element ids that hit a component-map conflict, image props on component instances, date formats on CMS bindings, interactions the API rejects, visual QA at every breakpoint. The user then knows what the API pass delivers and what the Designer pass finishes.
 
 ### 23d · Custom code is a presented choice
-When native cannot reach a behaviour, say so with the native attempt and its gap, then offer the smallest snippet with a comment saying what it does and why it is not native. Build it only after the user approves that snippet. Mirror it to a project file and name the page/location it is pasted into.
+When native cannot reach a behaviour, say so with the native attempt and its gap, then offer the smallest snippet with a comment saying what it does and why it is not native. Build it only after the user approves that snippet. Save it as a source file in `custom-code/`, add its card to the Custom Code Snippets page with the page/location it is pasted into, and rebuild the page (`docs/custom-code-snippets.md`).
 
 ### 23e · The Designer pass (Claude sidebar inside the Webflow Designer)
 The Designer has its own Claude sidebar with direct control of the canvas, Style panel and Settings panels, but no context from the project thread. It is the second half of every build, not a fallback.

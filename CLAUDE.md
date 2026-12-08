@@ -6,7 +6,7 @@ This project is the persistent reference for how Blake builds Webflow sites. It 
 This repo is also the starter for each new Webflow project. In the starter itself (`one4four/webflow-client-first`), `PROJECT.md` keeps its placeholders on purpose: skip this section there. In a project copy, check `PROJECT.md` at the start of a session:
 - **It still has `{{...}}` placeholders, or `.mcp.json` is missing:** this is a fresh copy. Before any build work, ask Blake for the project name, slug, client and site, then run `scripts/new-project.sh` with those values (add `--eu` for an EU workspace). Then give him the sign-in steps from `docs/webflow-project-connection.md` steps 3 to 7: restart `claude` in this folder, approve the server, `/mcp` > `webflow-<slug>` > Authenticate, tick only this site, launch the MCP Bridge App in the Designer.
 - **Filled in, but the connection test boxes are unticked:** run the four tests in `docs/webflow-project-connection.md` step 8 with the `webflow-<slug>` server, record the site id, workspace and staging URL in `PROJECT.md`, tick the boxes, set Status, and commit. If the server sees more than this one site, stop and ask Blake to re-authenticate with only this site ticked.
-- **Filled in and tested:** read it for the site details and carry on.
+- **Filled in and tested:** read it for the site details and carry on. If the site has any custom code and "Custom code snippets page" in `PROJECT.md` has no link, build the page first (`docs/custom-code-snippets.md`, "First build on an existing site").
 
 Rules for a copy:
 - Use only this folder's `webflow-<slug>` server for this site, never the claude.ai Webflow connector.
@@ -71,6 +71,7 @@ Missing any one is a defect to report in chat — never a silent "owed later" li
 10. **Name the API-impossible items before the build, not after.** Slider settings, tab current state, element ids that conflict, image props, interactions the API rejects, date formats: list them up front with their Designer click list, so the user knows what the API pass will and will not deliver.
 11. **Custom code is a presented choice, never a default.** When native cannot reach a prototype behaviour, say so with the native attempt and its gap, then offer the smallest snippet. Build it only after the user approves that snippet; mirror it to a project file with a comment saying why it is not native.
 12. **Designer sidebar Claude is a build step, not a fallback.** Every audit and every build pass ends with a "Designer pass" list: anything the API cannot do, plus the visual QA. Hand it over as self-contained prompts per `docs/designer-sidebar-handoff.md` (site, page, element, class, token names, exact values, acceptance check), never as a loose list. (README §23)
+13. **One Custom Code Snippets page per project** (`docs/custom-code-snippets.md`). Every approved snippet lives as a readable file in `custom-code/`, with a card on the generated page (Copy button, exact "Paste into" path, size against the 50,000 limit). Any code change updates the source, rebuilds the page with `scripts/build-snippets.py` and republishes its artifact in the same turn, then names in chat which cards need re-pasting. Code found in Webflow but not on the page goes onto the page before anything is changed.
 
 ## Built for handoff (doctrine)
 These sites are handed to the client to manage.
@@ -94,6 +95,7 @@ These sites are handed to the client to manage.
 - `README.md` is the **only** source of rules: structure, type scale, spacing scale, buttons, forms, utilities, breakpoints, variables, class policy, handoff doctrine, container vocabulary (§17), section backgrounds (§18), Webflow API gotchas (§19), units + font-size tiers (§20), section components + client editing (§21), repo layout + brand wiring (§22), prototype fidelity + the Designer pass (§23).
 - `views/Style Guide.html` and `views/Build Standards.html` are visual renderings of the README. If one disagrees with the README, the README wins.
 - `docs/webflow-project-connection.md` is the per-project Webflow connection setup (procedure, not build rules). `PROJECT.md` holds the one project's details in a copy.
+- `docs/custom-code-snippets.md` is the Custom Code Snippets page standard (manifest, card rules, upkeep); `custom-code/` in a copy holds the readable sources and the generated page.
 - `docs/designer-sidebar-handoff.md` is the prompt template for the Claude sidebar inside the Webflow Designer (the Designer pass).
 - `reference/` (SML page/section builder) is comparison material only. Never follow it as a rule.
 - Canon: Finsweet Client-First docs (finsweet.com/client-first/docs) + Relume Style Guide for Webflow. Relume's guide = Client-First with a differently organized style-guide page; components in Relume Library follow the naming used here.

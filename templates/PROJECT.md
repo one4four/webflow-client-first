@@ -14,6 +14,9 @@ Status: {{SETUP_STATUS}}
 - MCP server name: `webflow-{{PROJECT_SLUG}}` (in `.mcp.json`, signed in to this site only)
 - Local folder: {{LOCAL_FOLDER}}
 
+## Custom code
+- Custom code snippets page: TBD (artifact link; built from `custom-code/` per `docs/custom-code-snippets.md`)
+
 ## Brand
 - Design system / brand guide: {{BRAND_LINK}}
 

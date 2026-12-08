@@ -61,10 +61,16 @@ fill() { # fill SRC DEST: replace every {{KEY}} with $KEY from the environment
 }
 fill templates/mcp.json .mcp.json
 fill templates/PROJECT.md PROJECT.md
+if [ ! -f custom-code/snippets.json ]; then
+  mkdir -p custom-code
+  fill templates/snippets.json custom-code/snippets.json
+  python3 scripts/build-snippets.py >/dev/null || true
+fi
 
 cat <<MSG
 
-Done. Wrote .mcp.json (server "webflow-$SLUG", $URL) and filled PROJECT.md.
+Done. Wrote .mcp.json (server "webflow-$SLUG", $URL), filled PROJECT.md, and started
+the Custom Code Snippets page in custom-code/ (docs/custom-code-snippets.md).
 
 Next, in Terminal:
   cd "$(pwd)"
