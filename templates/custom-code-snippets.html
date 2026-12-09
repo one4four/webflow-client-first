@@ -78,7 +78,14 @@
     return;
   }
   var LIMIT = data.limit || 50000;
-  var store = (function () { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch (e) { return null; } })();
+  // localStorage can be missing or throw (sandboxed artifact viewers). Fall back to memory so
+  // "Mark pasted" always works; it then lasts until the page is reloaded.
+  var store = (function () {
+    var mem = {}, memStore = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); } };
+    try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch (e) { return memStore; }
+    return { getItem: function (k) { try { return localStorage.getItem(k); } catch (e) { return memStore.getItem(k); } },
+             setItem: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} memStore.setItem(k, v); } };
+  })();
   var keyBase = 'snippets:' + (data.project || 'site') + ':';
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
