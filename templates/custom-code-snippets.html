@@ -144,6 +144,7 @@
         if (over) { badge.className = 'badge over'; badge.textContent = 'Over limit'; }
         else if (!store) { badge.className = 'badge'; badge.textContent = s.updated ? 'updated ' + s.updated : 'ready'; }
         else if (pastedHash === h) { badge.className = 'badge pasted'; badge.textContent = 'Pasted'; }
+        else if (!pastedHash && s.status === 'live') { badge.className = 'badge pasted'; badge.textContent = 'Live'; }
         else { badge.className = 'badge needs'; badge.textContent = pastedHash ? 'Changed, re-paste' : 'Needs paste'; }
       }
       paint();

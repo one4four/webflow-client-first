@@ -96,6 +96,7 @@ def main():
         snippets.append({
             "id": s["id"], "group": s.get("group", "Snippets"), "title": s["title"],
             "dest": s["dest"], "mode": s.get("mode", "replace"), "note": s.get("note", ""),
+            "status": s.get("status", ""),
             "sources": sources, "code": code,
             "updated": datetime.datetime.fromtimestamp(newest).strftime("%b %-d, %Y") if newest else "",
         })

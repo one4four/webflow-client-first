@@ -75,6 +75,7 @@ custom-code/
 - `parts` are joined with a blank line. `wrap` is `style`, `script` or `ldjson`; leave it out for a file that already carries its own tags.
 - `minify: true` runs terser through `npx` when Node is available. Use it only when a field is near the limit; the readable file stays the source.
 - `mode` is `replace` (default) or `add`.
+- `status: "live"` marks a card whose code was read from Webflow and is live now: it shows **Live** instead of **Needs paste** until someone marks it or the code changes. Remove `status` when you edit the source, so the card asks for a paste again.
 
 ## Keeping it current
 
