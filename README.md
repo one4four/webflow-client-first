@@ -186,6 +186,18 @@ Official Client-First cloneable ships `button` · `button is-secondary` · `butt
 ## 9 · Icons
 `icon-height-small` 1rem · `medium` 2rem · `large` 3rem (height only) · `icon-1x1-small/medium/large` (height + width). SVGs inherit color via `inherit-color` + `currentColor`.
 
+**Two kinds of icon, each built one way (Blake, 2026-12-17).** Colour always comes from the Colour Mode, never from a per-icon background dropdown.
+
+| Kind | What it is | How it is built | Colour |
+|---|---|---|---|
+| **Interface icon** | one colour: arrows, checks, list ticks, phone, FAQ plus | inline SVG whose strokes and fills are `currentColor`, inside the one `Icon` component with a named variant per icon. Build with a Custom Element first; an Embed only if that fails. | inherits the text colour of its Colour Mode, so it flips with the section |
+| **Illustrated icon** | multi-colour artwork (card and feature icons) | SVG file in the Assets folder `Icons`, placed as an image inside a backing element (`card_icon`, sized with `icon-1x1-*`) | the backing element links a Colour Mode variable; the artwork does not recolour. If it reads badly on dark, add a light version as a component variant |
+
+- Webflow cannot recolour an SVG placed as an image, and that includes a CMS image field. Only inline SVG with `currentColor` follows a variable.
+- **CMS icons** are illustrated icons: an SVG in an image field on the item. A separate Icons collection only when the same icons are reused across several collections.
+- Inline SVG for interface icons is content, not behaviour: it does not need per-snippet approval under 15a, but it must come from the approved set and live only in the `Icon` component.
+- No PNG icons on a site (exports for email or social only). No icon fonts.
+
 ## 10 · Misc utilities
 - `hide` · `hide-tablet` · `hide-mobile-landscape` · `hide-mobile-portrait` — display:none at that breakpoint and below (enforced with !important in the global embed).
 - `display-inlineflex` — inline-flex (not natively settable in Webflow); lets flex elements behave inline, e.g. buttons.
