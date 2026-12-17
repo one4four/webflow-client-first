@@ -6,3 +6,7 @@
 Elevation Health, 2026-12-17: 449 styles, 180 non-native rules, 128 of 128 screenshots identical.
 
 - `node gen_pages.js <baseUrl> <pages.txt> <outDir>`: with JavaScript off, writes `pages/<slug>.json` (title, description, canonical, Open Graph, JSON-LD, and each section's element tree with its text, images and links) and `components.json` (one entry per section class: pages using it, colour modes, structure signatures, inferred props, repeated item groups). Sections with more than one structure, or hundreds of props, are the candidates for variants and CMS collections.
+
+- `python3 -I compile_styles.py <styles.json> <variable-map.json> <wf_styles.json> <outDir>`: turns the style model into `data_style_tool` actions (`all.json` plus batches): `create_style` for new classes, `update_style` for classes the site already has (from a `get_styles` dump), one action per breakpoint and state, `var(--token)` swapped for the Webflow variable id from `variable-map.json`. It splits shorthands into longhands (border, gap, mask), creates empty parents for combo chains, mirrors gaps into `grid-row-gap` / `grid-column-gap`, writes `fill` / `stroke` colours as `var()` strings, and lists what the API cannot take (prototype-only classes, `w--open` states, relative `url()` backgrounds) in `designer-pass.json`. After sending, read every pre-existing class back and remove leftover properties (`update_style` merges).
+
+Elevation Health, 2026-12-17: 613 actions, every class pushed, 138 leftover Relume properties removed from 54 classes, 122 gap mirrors.
