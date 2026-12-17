@@ -7,3 +7,4 @@ Every defect found in a build gets a root cause and lands here as a lint rule, a
 - Added `tools/wfspec.py lint` (22 rules, `docs/linter.md`). First run on the Elevation Health prototype (32 pages): 926 errors, 246 warnings.
 - Added the weekly update watch (`docs/update-watch.md`, `standard/watch-sources.json`): reports Webflow, Client-First and Relume changes in the project thread and asks Blake before any process change.
 - Added `docs/model-routing.md`: Fable for big design and prototyping only, Opus 5.5 or smaller for implementation (Blake, 2026-12-17).
+- Added `docs/drift-sync.md`: how Webflow-side changes (Designer, sidebar Claude, client Editor, CMS) are pulled back into the spec, who owns which layer, and the rule that the compiler never pushes over unreconciled drift.
