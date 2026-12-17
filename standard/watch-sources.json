@@ -1,0 +1,12 @@
+{
+  "about": "Sources the weekly update watch reads (docs/update-watch.md). last_seen is updated by the watch PR each week, never by hand.",
+  "sources": [
+    {"id": "webflow-dev-changelog", "url": "https://developers.webflow.com/home/changelog", "how": "WebFetch", "covers": "Data API, Designer API, MCP server releases", "last_seen": "2026-11-30 (MCP v2.3)"},
+    {"id": "webflow-mcp-changelog", "url": "https://developers.webflow.com/mcp/changelog", "how": "WebFetch", "covers": "MCP tools, renamed actions, skills docs", "last_seen": "2026-11-30"},
+    {"id": "webflow-mcp-tools", "url": "https://developers.webflow.com/mcp/tools", "how": "WebFetch", "covers": "tool reference: new actions change capability-matrix rows", "last_seen": "2026-12-17"},
+    {"id": "webflow-skills-repo", "url": "https://github.com/webflow/webflow-skills", "how": "gh api repos/webflow/webflow-skills/commits?per_page=30", "covers": "official agent skills (figma-to-webflow gates, designer-tools)", "last_seen": "2026-12-17"},
+    {"id": "webflow-product-updates", "url": "https://webflow.com/updates", "how": "WebFetch", "covers": "Designer features: variables, modes, components, interactions, CMS", "last_seen": "2026-12-17"},
+    {"id": "finsweet-client-first", "url": "https://finsweet.com/client-first/docs", "how": "WebFetch", "covers": "Client-First canon changes", "last_seen": "2026-12-17"},
+    {"id": "relume-updates", "url": "https://www.relume.ai/", "how": "WebFetch (What's new)", "covers": "Relume Style Guide, Claude Design export, Client-First skill", "last_seen": "2026-12-17"}
+  ]
+}

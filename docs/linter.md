@@ -1,0 +1,48 @@
+# Prototype linter (`wfspec lint`)
+
+Phase 1 of the spec-first system (plan: https://claude.ai/artifact/1Q9E9ddZ44W3vJMjNKyHau).
+It finds everything in a prototype that Webflow can't build natively, or that this standard forbids, **before** the build, so nothing is improvised at build time.
+
+## Run it
+```
+python3 -I tools/wfspec.py lint <prototype-site-dir> --md lint.md --json lint.json --ignore 'notes/*'
+```
+Exit code 1 when any error is found. Standard library only.
+
+## What each finding means
+Every rule has a **door**, read from `standard/capability-matrix.json`:
+- **api**: the compiler (Phase 2) can build it. Info only.
+- **designer**: native, but only in the Designer. It goes on the Designer pass list before the build starts (README 23c).
+- **embed**: needs an approved snippet (directive 20) or a rebuild as an IX3 interaction.
+- **not-native**: change the prototype. A combo class, a component variant, a real element or an IX3 interaction.
+- **standard**: our own rule (README section named in the title).
+
+| Rule | Severity | Check |
+|---|---|---|
+| WF001 | error | Raw hex/rgb/hsl on a class instead of a linked variable |
+| WF002 | error | A primitive colour token (one whose value is a raw colour) used on a class instead of a Colour Mode token |
+| WF003 | info | Shorthand property; the compiler expands it |
+| WF004 | info | `row-gap`/`column-gap`; the compiler writes `grid-row-gap`/`grid-column-gap` |
+| WF010 | error | `::before`/`::after` |
+| WF011 | warning | `box-shadow` (API can't write it) |
+| WF012 | warning | `@keyframes`/CSS animation |
+| WF013 | error | `!important` |
+| WF014 | error | Media query other than max 991/767/479 or min 1280/1440/1920 |
+| WF015 | error | Descendant, child, sibling, attribute, `:not`, `:has` and other non-native selectors |
+| WF016 | error | `vw` font-size outside a heading/display style |
+| WF017 | warning | px lengths above 2px outside borders and shadows |
+| WF018 | error | Unitless or % line-height |
+| WF019 | warning | `vh` |
+| WF020 | warning | `clamp()`, `min()`, `max()` |
+| WF021 | warning | Class name not Client-First |
+| WF030 | error | Inline `style=""` |
+| WF031 | error | `<style>` block in a page |
+| WF032 | warning | Page script |
+| WF033 | warning | Class used in HTML but not defined in any stylesheet |
+| WF034 | info | `<div>` with no class |
+| WF035 | warning | More than two `is-*` combos on one element |
+
+## Known limits (v0.1)
+- Rules in the approved Global Styles embed (Relume resets such as `*::before`, `.heading-style-h1 em`) are flagged like any other rule. An `--allow` list for the approved embed is planned.
+- It lints CSS and HTML text. It does not render pages, so layout drift is the visual diff's job (Phase 3).
+- When a finding is a false positive, fix the rule here and add a line to `standard/CHANGELOG.md`, never silence it in a project.
