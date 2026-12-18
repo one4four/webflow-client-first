@@ -2,6 +2,9 @@
 
 Keeps the standard current as Webflow, Client-First and Relume change. Runs as a weekly scheduled task in the One4Four project thread "Improve prototype to Webflow fidelity system", so the report lands where Blake reads it.
 
+## Every Webflow session (not only weekly)
+Blake's rule (2026-12-18): every Webflow project checks https://webflow.com/updates at the start of each Webflow work session, before the first Webflow call. Read the newest entries since `last_seen` for `webflow-product-updates`. Name any release that touches the work about to start in chat, and treat process changes exactly like the weekly run (asked, never applied). Update `last_seen` in the next watch PR, not by hand in a project copy.
+
 ## Each run
 1. Read `standard/watch-sources.json`. For each source, fetch what changed since `last_seen`.
 2. Sort each new item into one of four kinds:
