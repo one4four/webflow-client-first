@@ -41,6 +41,17 @@ Every rule has a **door**, read from `standard/capability-matrix.json`:
 | WF033 | warning | Class used in HTML but not defined in any stylesheet |
 | WF034 | info | `<div>` with no class |
 | WF035 | warning | More than two `is-*` combos on one element |
+| WF036 | error | Inline element inside an inline that also holds text, in a text element (`<em>Your life. <span>Not another diet.</span></em>`): whtml writes `##INLINE0##`. Insert the outer with its text, then append the inner |
+| WF037 | error | Block element (`div`, `ul`...) inside a text element: the importer splits the paragraph and orphans what follows |
+| WF038 | error | `data-svg` placeholder left in the spec (a stripped asset that was never put back) |
+| WF039 | error | Webflow runtime default not overridden: `.w-dropdown` auto side margins, `.w-icon-dropdown-toggle` absolute position and 20px right margin, `.w-dropdown-toggle` 40px right padding. The prototype never loads webflow.css, so it looks right there and wrong in Webflow |
+| WF040 | error | Attribute or wildcard rule that paints colour (`[class*="color-mode-"]{color;background}`): Webflow cannot hold it, so `compile_styles.py --site` must carry it onto every class that uses the mode |
+
+### Read-back gate (`tools/spec/readback_check.py`)
+The linter checks the spec. The gate checks the build input and the build output:
+- `gate <section.html>...` runs on the exact HTML about to be sent to Webflow (after any stripping or rewriting). It fails on placeholders, WF036/WF037 shapes and a section root with no colour mode.
+- `diff <section.html> <webflow-tree.json> [--styles styles.json]` runs on the tree read back from Webflow right after each section is built (save `get_all_elements` / `query_elements` with `children_depth: -1`). It fails on any text difference, importer placeholders, missing svg / img / video / link / heading / form counts and, with `--styles`, a colour-mode section whose class does not bind `color` and `background-color`.
+A section is not built until `diff` prints `clean`. Its output goes into the build report as-is.
 
 ## Known limits (v0.1)
 - Rules in the approved Global Styles embed (Relume resets such as `*::before`, `.heading-style-h1 em`) are flagged like any other rule. An `--allow` list for the approved embed is planned.
