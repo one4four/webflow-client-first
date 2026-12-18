@@ -1,6 +1,16 @@
 """Compile spec/styles.json into Webflow data_style_tool action batches.
-Usage: python3 -I compile_styles.py <styles.json> <variable-map.json> <wf_styles_names.txt> <outdir>"""
-import json, re, sys, os
+Usage: python3 -I compile_styles.py <styles.json> <variable-map.json> <wf_styles_names.txt> <outdir> [--site <spec/site dir>]
+
+--site: scan the spec pages for colour-mode classes (color-mode-<mode>) and carry each one
+onto the element's own base class: variable mode + color + background-color bound to the
+Colour Mode tokens. The prototype paints modes with an attribute rule
+([class*="color-mode-"]{background-color;color}) that Webflow cannot hold; without this pass
+the mode switches but nothing repaints (EH Dec 18: 45 sections shipped with dark text on dark).
+"""
+import json, re, sys, os, glob
+SITE = None
+if '--site' in sys.argv:
+    _i = sys.argv.index('--site'); SITE = sys.argv[_i+1]; del sys.argv[_i:_i+2]
 SP, VM, WFN, OUT = sys.argv[1:5]
 S = json.load(open(SP)); vm = json.load(open(VM))
 t = open(WFN).read(); wf = {x['selector'] for x in json.loads(t[t.index('{'):])['result']} | set(sys.argv[5:])
@@ -253,6 +263,27 @@ for sel,mode in MODE_CLASSES.items():
     a={'label':sel+'@mode','set_style_variable_mode':{'style_name':cl[-1],'variable_collection_id':CS,'mode_id':mode}}
     if cl[:-1]: a['set_style_variable_mode']['parent_style_names']=cl[:-1]
     actions.append(a)
+# ---- colour-mode carry (see --site in the docstring) ----
+MODE_IDS = dict(vm.get('modes', {}))   # name -> mode id, 'base' = collection default
+MODE_REPORT = []
+if SITE:
+    seen = {}
+    for f in glob.glob(os.path.join(SITE, '**', '*.html'), recursive=True):
+        for m in re.finditer(r'class="([^"]*\bcolor-mode-[a-z]+[^"]*)"', open(f, encoding='utf-8').read()):
+            cl = m.group(1).split()
+            mode = next(c for c in cl if c.startswith('color-mode-'))[len('color-mode-'):]
+            base = next((c for c in cl if not c.startswith(('color-mode-', 'is-', 'section-bg'))), None)
+            if not base: continue
+            if seen.setdefault(base, mode) != mode:
+                MODE_REPORT.append(f'.{base} used with two modes ({seen[base]}, {mode}): needs a variant, not built'); continue
+    for base, mode in sorted(seen.items()):
+        mid = MODE_IDS.get(mode)
+        if mid is None: MODE_REPORT.append(f'.{base}: unknown mode {mode}'); continue
+        if mid != 'base':
+            actions.append({'label': f'.{base}@mode-{mode}', 'set_style_variable_mode': {'style_name': base, 'variable_collection_id': CS, 'mode_id': mid}})
+        actions.append({'label': f'.{base}@mode-paint', 'update_style': {'style_name': base, 'properties': [
+            {'property_name': 'color', 'variable_as_value': V['--text-primary'][0]},
+            {'property_name': 'background-color', 'variable_as_value': V['--bg-primary'][0]}]}})
 # ---- finalize: rules learned from the first EH push (Dec 17 2026) ----
 PROTO_ONLY = re.compile(r'^\.(proto-notes_|status-live|status-stub|review-flag|shop-tile_proto)')
 COLOR_VAR_STRING = {'fill','stroke','accent-color','caret-color'}   # API rejects variable_as_value here; var() string binds
@@ -291,7 +322,7 @@ def finalize(actions):
 actions=finalize(actions)
 os.makedirs(OUT, exist_ok=True)
 json.dump(DESIGNER, open(os.path.join(OUT,'designer-pass.json'),'w'), indent=1)
-json.dump(GAPS, open(os.path.join(OUT,'gaps.json'),'w'), indent=1)
+json.dump(GAPS+MODE_REPORT, open(os.path.join(OUT,'gaps.json'),'w'), indent=1)
 json.dump(actions, open(os.path.join(OUT,'all.json'),'w'))
 # batches of ~25 actions, capped by size
 b=[]; cur=[]; size=0

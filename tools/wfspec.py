@@ -48,6 +48,11 @@ RULES = {
     "WF033": ("warning", "Class used in HTML but defined in no stylesheet (Webflow drops unknown classes)", "elements.whtml"),
     "WF034": ("info", "Div with no class (README 3a: no unnamed Div Blocks)", None),
     "WF035": ("warning", "More than 2 is-* combos on one element", None),
+    "WF036": ("error", "Inline element nested in an inline that also holds text, inside a text element (whtml writes ##INLINE##)", "elements.whtml"),
+    "WF037": ("error", "Block element inside a text element (importer splits the paragraph and orphans the rest)", "elements.whtml"),
+    "WF038": ("error", "Stripped-asset placeholder (data-svg) left in the spec", None),
+    "WF039": ("warning", "Webflow runtime default not overridden (w-dropdown margins, dropdown icon position, toggle padding)", None),
+    "WF040": ("error", "Attribute/wildcard rule paints colour (compiler must carry it onto each class: compile_styles --site)", None),
 }
 
 # door shown when the rule's matrix row describes the native feature, not the finding
@@ -69,6 +74,17 @@ TAGS = {"html", "body", "h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "ul", "ol"
         "code", "pre", "hr", "button", "input", "select", "textarea", "address", "*", "svg"}
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
 CLIENT_FIRST_RE = re.compile(r"^(is-)?[a-z0-9]+(-[a-z0-9]+)*(_[a-z0-9]+(-[a-z0-9]+)*)?$")
+TEXT_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "label", "figcaption", "dt", "dd"}
+BLOCK_TAGS = {"div", "section", "ul", "ol", "nav", "header", "footer", "figure", "form", "table", "aside", "article"}
+INLINE_TAGS = {"a", "abbr", "b", "cite", "code", "em", "i", "mark", "q", "s", "small", "span", "strong", "sub", "sup", "time", "u"}
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
+             "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "use", "stop"}
+# Webflow runtime CSS the prototype does not load: a class on these must override the listed properties
+RUNTIME_DEFAULTS = {
+    "w-dropdown": ("margin-left", "margin-right"),
+    "w-icon-dropdown-toggle": ("position", "margin-right"),
+    "w-dropdown-toggle": ("padding-right",),
+}
 HEADING_HINT = re.compile(r"heading|display|^h[1-6]$")
 
 
@@ -157,6 +173,8 @@ class PageScan(HTMLParser):
         self.findings = []  # (rule, line, detail)
         self.classes = Counter()
         self.in_style = False
+        self.stack = []  # [tag, has_text, inline_child]
+        self.runtime = []  # (line, runtime class, own classes)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -176,6 +194,35 @@ class PageScan(HTMLParser):
             self.findings.append(("WF034", line, "<div>"))
         if sum(1 for c in cls if c.startswith("is-")) > 2:
             self.findings.append(("WF035", line, " ".join(cls)))
+        for rc in RUNTIME_DEFAULTS:
+            if rc in cls:
+                self.runtime.append((line, rc, [c for c in cls if not c.startswith("w-")]))
+        if "data-svg" in a:
+            self.findings.append(("WF038", line, f"data-svg={a['data-svg']}"))
+        in_text = any(f[0] in TEXT_TAGS for f in self.stack)
+        if in_text and tag in BLOCK_TAGS:
+            self.findings.append(("WF037", line, f"<{tag}> in <{next(f[0] for f in reversed(self.stack) if f[0] in TEXT_TAGS)}>"))
+        if in_text and tag in INLINE_TAGS and self.stack and self.stack[-1][0] in INLINE_TAGS:
+            self.stack[-1][2] = tag
+        if tag not in VOID_TAGS:
+            self.stack.append([tag, False, None, line])
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                t, has_text, child, line = self.stack[i]
+                if has_text and child:
+                    self.findings.append(("WF036", line, f"<{child}> inside <{t}> with text"))
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if data.strip() and self.stack and self.stack[-1][0] in INLINE_TAGS:
+            self.stack[-1][1] = True
+
+
+RUNTIME_SEEN = set()
+CLASS_PROPS = {}  # simple .class selector -> properties it sets (for WF039)
 
 
 def lint_css(path, text, findings, defined, primitives):
@@ -201,6 +248,15 @@ def lint_css(path, text, findings, defined, primitives):
             if why:
                 findings.append(("WF015", path, line, f"{s[:70]}  ({why})"))
         is_root = all(s in (":root", "html") for s in sels)
+        props_here = {pp for pp, _ in declarations(body)}
+        if any("[" in x for x in sels) and props_here & {"color", "background-color", "background"}:
+            findings.append(("WF040", path, line, f"{prelude[:70]}"))
+        for x in sels:
+            m = re.fullmatch(r"\.([A-Za-z0-9_-]+)", x)
+            if m:
+                CLASS_PROPS.setdefault(m.group(1), set()).update(props_here)
+                if any(k in props_here for k in ("margin", "padding", "inset")):
+                    CLASS_PROPS[m.group(1)].update({"margin-left", "margin-right", "padding-right", "position"})
         heading_sel = any(HEADING_HINT.search(c) for s in sels for c in re.findall(r"[.]?([A-Za-z0-9_-]+)", s))
         for prop, val in declarations(body):
             low = val.lower()
@@ -284,6 +340,15 @@ def lint(site, ignore):
             findings.append(("WF031", rel, 0, f"parse error {e}"))
         for rule, line, detail in scan.findings:
             findings.append((rule, rel, line, detail))
+        for line, rc, own in scan.runtime:
+            key = (rc, tuple(own))
+            if key in RUNTIME_SEEN:
+                continue
+            RUNTIME_SEEN.add(key)
+            have = set().union(*(CLASS_PROPS.get(c, set()) for c in own)) if own else set()
+            missing = [pp for pp in RUNTIME_DEFAULTS[rc] if pp not in have]
+            if missing:
+                findings.append(("WF039", rel, line, f".{rc} on .{'.'.join(own) or '(no class)'}: override {', '.join(missing)}"))
         used.update(scan.classes)
     for c, n in sorted(used.items()):
         if c not in defined and not c.startswith(("w-", "w--")):
