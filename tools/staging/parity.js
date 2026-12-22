@@ -19,6 +19,8 @@
    --accept   a project file of differences that are deliberate. One per line:
                 <kind> :: <regex on "section | class"> :: <property or *> :: <reason>
               A line with no reason is refused. Accepted findings are counted, not hidden.
+   --strip-class  regex of classes left out of the match (default: color-mode-*, section-bg).
+   --proto-class  regex of prototype-only helper classes whose elements are skipped (default: proto-*, stub-*, flag-*, review-*, *_proto).
    --strict   also report the differences Webflow's own element defaults always cause (see BENIGN).
    pairs.txt: one pair per line, "<ws path> <cp path>", e.g. "/about /about/index.html".
    Serve the prototype locally first (python3 -m http.server). Staging only, never a custom domain.
@@ -48,9 +50,10 @@ function args() {
 }
 
 /* Runs in the page. Returns one record per element under <body>. */
-function collect(PROPS) {
+function collect(PROPS, STRIP, PROTO) {
+  const strip = new RegExp(STRIP), proto = new RegExp(PROTO);
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'LINK', 'META', 'BR', 'OPTION', 'SOURCE', 'TEMPLATE', 'TITLE']);
-  const own = el => [...el.classList].filter(c => !/^w-/.test(c) && c !== 'w').join('.');
+  const own = el => [...el.classList].filter(c => !/^w-/.test(c) && c !== 'w' && !strip.test(c)).join('.');
   const sectionOf = el => {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       const m = [...n.classList].find(c => /^section_/.test(c));
@@ -74,7 +77,7 @@ function collect(PROPS) {
   };
   const out = [], seen = {};
   const walk = el => {
-    if (SKIP.has(el.tagName)) return;
+    if (SKIP.has(el.tagName) || [...el.classList].some(c => proto.test(c))) return;
     const isWfWrapper = !own(el) && [...el.classList].some(x => /^w-(dyn-|embed|layout)/.test(x));
     if (!isWfWrapper && el !== document.body) {
       const sec = sectionOf(el), sig = sigOf(el), key = sec + ' | ' + sig;
@@ -124,6 +127,10 @@ function same(prop, a, b) {
   if (!ws || !cp || !pairsFile) { console.error('usage: parity.js <wsBase> <cpBase> <pairs.txt> [--widths ..] [--out ..] [--md ..]'); process.exit(2); }
   const ignore = new Set((opt.ignore || '').split(',').filter(Boolean));
   const strict = !!opt.strict;
+  // classes that exist on one side by design: colour modes are variable modes in Webflow, section-bg is a Webflow-side combo
+  const stripRx = opt['strip-class'] || '^(color-mode-.*|section-bg)$';
+  // prototype-only helpers (review notes, stub flags): never built, so never compared
+  const protoRx = opt['proto-class'] || '^(proto-.*|stub-.*|flag-.*|review-.*|.*_proto)$';
   const accept = [];
   if (opt.accept) for (const [n, line] of fs.readFileSync(opt.accept, 'utf8').split('\n').entries()) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
@@ -144,7 +151,7 @@ function same(prop, a, b) {
     if (!ok) { await ctx.close(); return null; }
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition-delay:0s!important}' });
     await page.waitForTimeout(500);
-    const recs = await page.evaluate(collect, PROPS);
+    const recs = await page.evaluate(`(${collect})(${JSON.stringify(PROPS)}, ${JSON.stringify(stripRx)}, ${JSON.stringify(protoRx)})`);
     await ctx.close();
     return recs;
   };
