@@ -49,7 +49,8 @@ Every rule has a **door**, read from `standard/capability-matrix.json`:
 | WF041 | error | Grid without explicit `grid-template-columns` and `grid-template-rows`: the Designer canvas defaults it to 2 columns by 2 rows while published CSS does not. Write both at base and at every breakpoint that changes columns (one column `minmax(0px, 1fr)`, rows `auto`); `compile_styles.py` fills them in |
 | WF042 | error | `grid-column: 1 / -1`: use `span N` at each breakpoint |
 | WF043 | error | Fieldset styled as a grid: the Designer canvas cannot lay it out (about 1,240 rows on EH). Use wrapping flex |
-| WF044 | error | Empty span, or video with no `<source>`: the Designer canvas shows a 75px placeholder box. Use a native Span or Block; give a video a `<source>` child |
+| WF044 | error | Video with no `<source>`: the Designer canvas shows a 75px placeholder box. Give it a `<source>` child |
+| WF045 | warning | Empty span: harmless as a native Span (made by `data_whtml_builder`), but a custom-tag (DOM) span gets a 75px box in the Designer canvas. Build it with whtml, never `BY_CUSTOM_TAG` |
 
 ### Read-back gate (`tools/spec/readback_check.py`)
 The linter checks the spec. The gate checks the build input and the build output:
