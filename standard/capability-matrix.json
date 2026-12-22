@@ -41,6 +41,6 @@
     {"id": "verify.snapshot", "feature": "Element snapshots", "status": "api", "source": "webflow-skills figma-to-webflow verification.md", "notes": "Needs the Designer tab open and in front (MCP Bridge App). Desktop only; embeds don't run; first snapshot may show fallback fonts."},
     {"id": "verify.staging-fetch", "feature": "Fetch *.webflow.io from the agent", "status": "not-native", "source": "webflow-skills figma-to-webflow verification.md", "notes": "Robots-blocked for agents. Visual diff of staging must run on Blake's machine."},
     {"id": "site.backup-restore", "feature": "Site backups and restore (Data API, MCP data_site_backups_tool)", "status": "untested", "source": "Webflow dev changelog 2026-12-15; MCP v2.4 2026-12-17", "notes": "Create backup ran on EH 2026-12-17 before the style push; restore never run. Sandbox test owed before api."},
-    {"id": "site.audits", "feature": "Site audits through MCP (audit_tools)", "status": "untested", "source": "MCP v2.4 2026-12-17", "notes": "New in v2.4; could feed the pre-launch check. Not tried."}
+    {"id": "site.audits", "feature": "Site audits through MCP (audit_tools)", "status": "api", "source": "MCP v2.4 2026-12-17; tested on EH 2026-12-22", "notes": "All four audits read-only and fast. Now the pre-launch check (docs/site-audit.md). JSON-LD fixes via bulk_update_pages_schema_markup work natively."}
   ]
 }
