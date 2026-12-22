@@ -53,6 +53,10 @@ RULES = {
     "WF038": ("error", "Stripped-asset placeholder (data-svg) left in the spec", None),
     "WF039": ("warning", "Webflow runtime default not overridden (w-dropdown margins, dropdown icon position, toggle padding)", None),
     "WF040": ("error", "Attribute/wildcard rule paints colour (compiler must carry it onto each class: compile_styles --site)", None),
+    "WF041": ("error", "Grid without explicit columns and rows (the Designer canvas defaults it to 2 x 2; published CSS does not)", None),
+    "WF042": ("error", "grid-column 1 / -1 (use span N at each breakpoint)", None),
+    "WF043": ("error", "Fieldset styled as a grid (the Designer canvas cannot lay it out: use wrapping flex)", None),
+    "WF044": ("error", "Empty span, or video with no <source> (the Designer canvas shows a 75px placeholder box)", "elements.whtml"),
 }
 
 # door shown when the rule's matrix row describes the native feature, not the finding
@@ -175,6 +179,7 @@ class PageScan(HTMLParser):
         self.in_style = False
         self.stack = []  # [tag, has_text, inline_child]
         self.runtime = []  # (line, runtime class, own classes)
+        self.fieldsets = []  # (line, classes) for WF043
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -197,6 +202,10 @@ class PageScan(HTMLParser):
         for rc in RUNTIME_DEFAULTS:
             if rc in cls:
                 self.runtime.append((line, rc, [c for c in cls if not c.startswith("w-")]))
+        if tag == "fieldset" and cls:
+            self.fieldsets.append((line, cls))
+        if self.stack and (self.stack[-1][0] != "video" or tag == "source"):
+            self.stack[-1][4] = True
         if "data-svg" in a:
             self.findings.append(("WF038", line, f"data-svg={a['data-svg']}"))
         in_text = any(f[0] in TEXT_TAGS for f in self.stack)
@@ -205,24 +214,29 @@ class PageScan(HTMLParser):
         if in_text and tag in INLINE_TAGS and self.stack and self.stack[-1][0] in INLINE_TAGS:
             self.stack[-1][2] = tag
         if tag not in VOID_TAGS:
-            self.stack.append([tag, False, None, line])
+            self.stack.append([tag, False, None, line, False])
 
     def handle_endtag(self, tag):
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
-                t, has_text, child, line = self.stack[i]
+                t, has_text, child, line, content = self.stack[i]
                 if has_text and child:
                     self.findings.append(("WF036", line, f"<{child}> inside <{t}> with text"))
+                if t in ("span", "video") and not content:
+                    self.findings.append(("WF044", line, f"empty <{t}>" if t == "span" else "<video> with no <source>"))
                 del self.stack[i:]
                 break
 
     def handle_data(self, data):
+        if data.strip() and self.stack and self.stack[-1][0] != "video":
+            self.stack[-1][4] = True
         if data.strip() and self.stack and self.stack[-1][0] in INLINE_TAGS:
             self.stack[-1][1] = True
 
 
 RUNTIME_SEEN = set()
 CLASS_PROPS = {}  # simple .class selector -> properties it sets (for WF039)
+GRID_CLASSES = set()  # classes that set display: grid (for WF043)
 
 
 def lint_css(path, text, findings, defined, primitives):
@@ -258,6 +272,19 @@ def lint_css(path, text, findings, defined, primitives):
                 if any(k in props_here for k in ("margin", "padding", "inset")):
                     CLASS_PROPS[m.group(1)].update({"margin-left", "margin-right", "padding-right", "position"})
         heading_sel = any(HEADING_HINT.search(c) for s in sels for c in re.findall(r"[.]?([A-Za-z0-9_-]+)", s))
+        decl = dict(declarations(body))
+        is_grid = "grid" in decl.get("display", "").lower()
+        if not is_root and (is_grid or "grid-template-columns" in decl):
+            missing = [n for n in ("grid-template-columns", "grid-template-rows") if n not in decl]
+            if missing:
+                findings.append(("WF041", path, line, f"{prelude[:60]}: add {', '.join(missing)}"))
+        if is_grid:
+            for x in sels:
+                GRID_CLASSES.update(re.findall(r"\.([A-Za-z0-9_-]+)", x))
+                if re.search(r"(^|[\s>+~])fieldset\b", x):
+                    findings.append(("WF043", path, line, x[:60]))
+        if re.search(r"1\s*/\s*-1", decl.get("grid-column", "") + " " + decl.get("grid-area", "")):
+            findings.append(("WF042", path, line, f"{prelude[:60]} grid-column: {decl.get('grid-column', '')}"))
         for prop, val in declarations(body):
             low = val.lower()
             if prop.startswith("--"):
@@ -349,6 +376,9 @@ def lint(site, ignore):
             missing = [pp for pp in RUNTIME_DEFAULTS[rc] if pp not in have]
             if missing:
                 findings.append(("WF039", rel, line, f".{rc} on .{'.'.join(own) or '(no class)'}: override {', '.join(missing)}"))
+        for line, cls in scan.fieldsets:
+            if GRID_CLASSES & set(cls):
+                findings.append(("WF043", rel, line, "fieldset ." + ".".join(cls)))
         used.update(scan.classes)
     for c, n in sorted(used.items()):
         if c not in defined and not c.startswith(("w-", "w--")):
