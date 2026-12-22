@@ -56,7 +56,8 @@ RULES = {
     "WF041": ("error", "Grid without explicit columns and rows (the Designer canvas defaults it to 2 x 2; published CSS does not)", None),
     "WF042": ("error", "grid-column 1 / -1 (use span N at each breakpoint)", None),
     "WF043": ("error", "Fieldset styled as a grid (the Designer canvas cannot lay it out: use wrapping flex)", None),
-    "WF044": ("error", "Empty span, or video with no <source> (the Designer canvas shows a 75px placeholder box)", "elements.whtml"),
+    "WF044": ("error", "Video with no <source> (the Designer canvas shows a 75px placeholder box)", "elements.whtml"),
+    "WF045": ("warning", "Empty span: build it with data_whtml_builder (native Span), never a custom-tag element, or the Designer canvas shows a 75px box", "elements.whtml"),
 }
 
 # door shown when the rule's matrix row describes the native feature, not the finding
@@ -223,7 +224,7 @@ class PageScan(HTMLParser):
                 if has_text and child:
                     self.findings.append(("WF036", line, f"<{child}> inside <{t}> with text"))
                 if t in ("span", "video") and not content:
-                    self.findings.append(("WF044", line, f"empty <{t}>" if t == "span" else "<video> with no <source>"))
+                    self.findings.append(("WF045", line, "empty <span>") if t == "span" else ("WF044", line, "<video> with no <source>"))
                 del self.stack[i:]
                 break
 
