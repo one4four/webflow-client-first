@@ -46,6 +46,10 @@ Every rule has a **door**, read from `standard/capability-matrix.json`:
 | WF038 | error | `data-svg` placeholder left in the spec (a stripped asset that was never put back) |
 | WF039 | error | Webflow runtime default not overridden: `.w-dropdown` auto side margins, `.w-icon-dropdown-toggle` absolute position and 20px right margin, `.w-dropdown-toggle` 40px right padding. The prototype never loads webflow.css, so it looks right there and wrong in Webflow |
 | WF040 | error | Attribute or wildcard rule that paints colour (`[class*="color-mode-"]{color;background}`): Webflow cannot hold it, so `compile_styles.py --site` must carry it onto every class that uses the mode |
+| WF041 | error | Grid without explicit `grid-template-columns` and `grid-template-rows`: the Designer canvas defaults it to 2 columns by 2 rows while published CSS does not. Write both at base and at every breakpoint that changes columns (one column `minmax(0px, 1fr)`, rows `auto`); `compile_styles.py` fills them in |
+| WF042 | error | `grid-column: 1 / -1`: use `span N` at each breakpoint |
+| WF043 | error | Fieldset styled as a grid: the Designer canvas cannot lay it out (about 1,240 rows on EH). Use wrapping flex |
+| WF044 | error | Empty span, or video with no `<source>`: the Designer canvas shows a 75px placeholder box. Use a native Span or Block; give a video a `<source>` child |
 
 ### Read-back gate (`tools/spec/readback_check.py`)
 The linter checks the spec. The gate checks the build input and the build output:

@@ -316,6 +316,18 @@ def finalize(actions):
             props.append(p)
             if n in ('row-gap','column-gap'):   # the Designer stores both; grid-* drives its native gap control
                 props.append({**p,'property_name':'grid-'+n})
+        # Grid tracks (Dec 22, EH): the Designer canvas gives a grid with no explicit tracks 2 columns x 2 rows,
+        # published CSS does not. Always write both; one column = minmax(0px, 1fr), rows = auto.
+        names={p['property_name'] for p in props}
+        disp=next((str(p.get('property_value','')) for p in props if p['property_name']=='display'),'')
+        if 'grid' in disp and 'grid-template-columns' not in names:
+            props.append({'property_name':'grid-template-columns','property_value':'minmax(0px, 1fr)'})
+            names.add('grid-template-columns')
+        if 'grid-template-columns' in names and 'grid-template-rows' not in names:
+            props.append({'property_name':'grid-template-rows','property_value':'auto'})
+        for p in props:
+            if p['property_name'] in ('grid-column','grid-column-end') and re.search(r'1\s*/\s*-1|^-1$',str(p.get('property_value',''))):
+                DESIGNER.append(f'{a["label"]} {p["property_name"]}: {p.get("property_value")} (use span N at each breakpoint)')
         if k=='update_style' and not props and not b.get('remove_properties'): continue
         b['properties']=props; have.add(sel); out.append(a)
     return out
