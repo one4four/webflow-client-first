@@ -87,6 +87,8 @@ function collect(PROPS, STRIP, PROTO) {
       for (const p of PROPS) style[p] = cs.getPropertyValue(p);
       const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/[\s\u200b]+/g, ' ').trim();
       const rec = { key, i, tag: el.tagName.toLowerCase(), text, style, w: Math.round(r.width), h: Math.round(r.height), shown: cs.display !== 'none' && r.width > 0 && r.height > 0, leaf: el.children.length === 0 };
+      // Webflow wraps a label in a child div or keeps it in an input's value: the whole text decides when the own text differs
+      rec.full = (el.tagName === 'INPUT' ? (el.value || '') : el.textContent).replace(/[\s\u200b]+/g, ' ').trim();
       if (el.tagName === 'A') rec.href = el.getAttribute('href') || '';
       if (el.tagName === 'IMG') rec.alt = el.getAttribute('alt');
       out.push(rec);
@@ -150,7 +152,10 @@ function same(prop, a, b) {
     for (let k = 0; k < 2 && !ok; k++) { try { const r = await page.goto(url, { waitUntil: 'load', timeout: 30000 }); ok = !!r && r.status() < 400; } catch (e) {} }
     if (!ok) { await ctx.close(); return null; }
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition-delay:0s!important}' });
-    await page.waitForTimeout(500);
+    // lazy images with no width and height are 0px tall until they load: walk the page so both sides have loaded them
+    await page.evaluate(`(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0);
+      await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))); })()`);
+    await page.waitForTimeout(300);
     const recs = await page.evaluate(`(${collect})(${JSON.stringify(PROPS)}, ${JSON.stringify(stripRx)}, ${JSON.stringify(protoRx)})`);
     await ctx.close();
     return recs;
@@ -192,7 +197,7 @@ function same(prop, a, b) {
         compared++;
         if (c.tag !== w.tag) add('tag', c.key, 'tag', c.tag, w.tag, a, width);
         // repeated items (cards, CMS lists) may come in another order: compare their text as a set, below
-        if (c.text !== w.text && cc[c.key] === 1) add('text', c.key, 'text', c.text.slice(0, 80), w.text.slice(0, 80), a, width);
+        if (c.text !== w.text && c.full !== w.full && cc[c.key] === 1) add('text', c.key, 'text', c.text.slice(0, 80), w.text.slice(0, 80), a, width);
         // a real destination in the prototype that became '#' or nothing on staging (never compare the URLs themselves)
         if (c.href !== undefined && c.href && c.href !== '#' && (!w.href || w.href === '#')) add('link', c.key, 'href', c.href.slice(0, 60), w.href || '(none)', a, width);
         if (c.tag === 'img' && c.alt && !w.alt) add('link', c.key, 'alt', c.alt.slice(0, 60), w.alt === null ? '(no alt)' : '(empty)', a, width);
