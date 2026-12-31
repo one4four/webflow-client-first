@@ -447,7 +447,7 @@ Build for the client managing the site **after you're gone**: they compose pages
 - `views/`: standalone HTML renderings, open in any browser
 - `PROJECT.md`: the one project-specific file (site, slug, ids, test results, notes). Placeholders in the starter; filled by `scripts/new-project.sh`.
 - `templates/`: `mcp.json` and `PROJECT.md` templates the setup script fills.
-- `scripts/new-project.sh`: writes `.mcp.json` and `PROJECT.md` for a new copy. `scripts/pull-standard.sh`: refreshes the rule files in a copy from this starter.
+- `scripts/new-project.sh`: writes `.mcp.json` and `PROJECT.md` for a new copy. `scripts/pull-standard.sh`: refreshes the rule files, `tools/` and `standard/` in a copy from this starter; files that exist only in the project are left alone.
 - `docs/custom-code-snippets.md`: the Custom Code Snippets page standard. `templates/custom-code-snippets.html` and `templates/snippets.json` are its page and manifest templates; `scripts/build-snippets.py` builds `custom-code/snippets.html` in a copy.
 - `custom-code/` (in a copy only): readable custom-code sources, `snippets.json`, and the generated `snippets.html`.
 - `docs/webflow-project-connection.md`: per-project Webflow connection setup for Claude Code (project-scoped hosted MCP server, OAuth sign-in, Bridge App, test, limits). Do it once per project before any MCP/API build.
