@@ -46,7 +46,7 @@ RULES = {
     "WF031": ("error", "<style> block inside a page", None),
     "WF032": ("warning", "Page script (custom code: needs an approved snippet)", None),
     "WF033": ("warning", "Class used in HTML but defined in no stylesheet (Webflow drops unknown classes)", "elements.whtml"),
-    "WF034": ("info", "Div with no class (README 3a: no unnamed Div Blocks)", None),
+    "WF034": ("warning", "Div with no class (README 3a: no unnamed Div Blocks)", None),
     "WF035": ("warning", "More than 2 is-* combos on one element", None),
     "WF036": ("error", "Inline element nested in an inline that also holds text, inside a text element (whtml writes ##INLINE##)", "elements.whtml"),
     "WF037": ("error", "Block element inside a text element (importer splits the paragraph and orphans the rest)", "elements.whtml"),
