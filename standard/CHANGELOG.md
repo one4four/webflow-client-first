@@ -3,6 +3,10 @@
 Every defect found in a build gets a root cause and lands here as a lint rule, a capability-matrix row or a compiler fix (plan: https://claude.ai/artifact/1Q9E9ddZ44W3vJMjNKyHau).
 
 ## Unreleased
+
+## 0.2.0 (2026-12-31)
+Everything merged between 2026-12-17 and 2026-12-31 (pull requests 7 to 26). Record this version in each project's `PROJECT.md`.
+- Connector rule (Blake, 2026-12-31): a cloud session uses the shared claude.ai Webflow connector with the project's site id only; sessions on Blake's Mac keep the project's own server. Root cause: the rule forbade the shared connector outright, but cloud sessions cannot run a project-scoped server, so they broke the rule as written.
 - Four gaps for new projects (Blake, 2026-12-31, "Add all four"):
   - `scripts/pull-standard.sh` now refreshes `tools/` and `standard/` too. Root cause: the path list was written before those folders existed, so project copies never received new checks. It stops on uncommitted changes and lists project-edited files before replacing them; files only the project has are untouched.
   - `docs/lessons-back.md` and CLAUDE.md process rule 21. Root cause: there was no written way for a project to send a lesson back, so it depended on a pasted prompt.
