@@ -79,6 +79,8 @@ Why they appear (all three are legitimate structure — the mistake is leaving t
 
 Name them `[component]_content`, `[component]_item-text`.
 
+This holds at every level, not only the top one: import and code tools leave bare wrappers deep inside cards and lists. A div that holds only text is a Text Block, which the Navigator already names, so it does not count. `tools/staging/launch_checks.js` lists the rest (docs/launch-checks.md).
+
 ## 4 · Variables (Webflow ▸ Variables)
 Always link variables, never raw values, in new classes.
 
@@ -204,6 +206,13 @@ Official Client-First cloneable ships `button` · `button is-secondary` · `butt
 - `overflow-visible/hidden/auto/scroll` · `pointer-events-auto/none` · `spacing-clean` (all margin+padding 0 — great for resetting native Webflow components) · `align-center` (margin l/r auto) · `z-index-1/2` · `inherit-color` (children inherit color — pairs with currentColor SVGs and color-linked text) · `aspect-ratio-square` 1:1 / `portrait` 2:3 / `landscape` 3:2 / `widescreen` 16:9.
 - `layer` — position:absolute, 0 on all sides, fills parent (parent needs non-static position).
 - `max-width-xxlarge` 80rem · `xlarge` 64rem · `large` 48rem · `medium` 32rem · `small` 20rem · `xsmall` 16rem · `xxsmall` 12rem · `max-width-full` (max-width:none) + `-full-tablet` / `-full-mobile-landscape` / `-full-mobile-portrait`. Use `container-*` for outer page width; `max-width-*` for content nested inside a container.
+
+### 10a · Controls, rows and lists
+- **One control, one class.** Topic buttons, filters, arrows and tabs share one class on every page. Before building one, look for the same control elsewhere on the site; a different look is an `is-*` combo, never a second class.
+- **Keyboard outline** on every link, button and field: a `focus-visible` state with a solid 2px outline in the focus colour variable and a 2px offset. Set it when the class is made, next to hover.
+- **Labels select their field.** Every label's For setting matches its field's ID. The import leaves it empty.
+- **Rows that scroll sideways** always get an edge fade, at every width where they scroll.
+- **No fixed height on a list or text box.** To show less, show whole items and put the rest behind a button.
 
 ## 11 · Breakpoints
 - **Base = Desktop (992–1279)** — all base styles live here. Style **down** only.

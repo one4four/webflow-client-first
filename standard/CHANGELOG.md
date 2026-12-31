@@ -3,6 +3,7 @@
 Every defect found in a build gets a root cause and lands here as a lint rule, a capability-matrix row or a compiler fix (plan: https://claude.ai/artifact/1Q9E9ddZ44W3vJMjNKyHau).
 
 ## Unreleased
+- Launch checks (Blake, 2026-12-31, from the EH launch audit): `docs/launch-checks.md`, `tools/staging/launch_checks.js` with a seeded fixture, CLAUDE.md 18, README 3a and 10a, WF034 raised from info to warning. Root cause: these faults pass read-back, the link crawl and parity because they are wrong in the prototype too, sit in a folded list, or only show to a keyboard user. The first run on EH found six controls with no brand outline and a logo link too short to tap that a hand check had missed.
 - Behaviour checks (Blake, 2026-12-30, from the EH launch audit): effects and click list before the build (CLAUDE.md 14), hover and click pass after every staging publish (CLAUDE.md 17), `tools/staging/hover_parity.js`, hovers built as one timeline that plays and reverses (README 19), lint rules WF046 and WF047. Root cause: script-made behaviour in the prototype had no agreed decision before the build, and only the look at rest was compared.
 - Fix: rendered checks now load the site's real fonts (`tools/staging/real_fonts.js`). They ran on a stand-in font when the font host was blocked.
 - README 9: icon rule (Blake, 2026-12-17). Interface icons are inline `currentColor` SVG in one `Icon` component; illustrated icons are SVG assets on a backing element coloured by the Colour Mode; CMS icons are image fields; no PNG icons, no background dropdowns.

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Launch checks fixture: each _bad item is a seeded fault</title><style>
+.row_good,.row_bad{display:flex;overflow-x:auto;width:300px}.row_good{mask-image:linear-gradient(90deg,#000 80%,transparent)}.row_good p,.row_bad p{min-width:200px}
+.box_bad{height:60px;overflow:hidden}.box_good{overflow:hidden}
+a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #060}.focus_bad:focus-visible{outline:none}
+</style></head><body><div class="page-wrapper"><main class="main-wrapper"><h1>Fixture</h1>
+<div class="wrap_bad"><div><p>Wrapped by a bare div</p></div></div><div class="wrap_good">Named</div>
+<details class="fold"><summary>More</summary><a class="link_bad" href="#">Folded</a></details><a class="link_good" href="/index.html">Good</a>
+<img class="photo_bad" alt="" src=""><form><label>Name</label><input class="field_bad" name="a"><label for="b">Mail</label><input class="field_good" id="b" name="b"></form>
+<a class="focus_bad" href="/index.html">No outline</a>
+<div class="row_bad" tabindex="-1"><p>One</p><p>Two</p></div><div class="row_good" tabindex="-1"><p>One</p><p>Two</p></div>
+<div class="box_bad"><ul><li>One<br>one</li><li>Two<br>two</li><li>Three<br>three</li></ul></div><div class="box_good"><ul><li>One</li></ul></div>
+</main></div></body></html>

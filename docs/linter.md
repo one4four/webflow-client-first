@@ -39,7 +39,7 @@ Every rule has a **door**, read from `standard/capability-matrix.json`:
 | WF031 | error | `<style>` block in a page |
 | WF032 | warning | Page script |
 | WF033 | warning | Class used in HTML but not defined in any stylesheet |
-| WF034 | info | `<div>` with no class |
+| WF034 | warning | `<div>` with no class (README 3a). Published pages are checked by `tools/staging/launch_checks.js` |
 | WF035 | warning | More than two `is-*` combos on one element |
 | WF036 | error | Inline element inside an inline that also holds text, in a text element (`<em>Your life. <span>Not another diet.</span></em>`): whtml writes `##INLINE0##`. Insert the outer with its text, then append the inner |
 | WF037 | error | Block element (`div`, `ul`...) inside a text element: the importer splits the paragraph and orphans what follows |
