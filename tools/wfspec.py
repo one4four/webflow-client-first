@@ -58,6 +58,8 @@ RULES = {
     "WF043": ("error", "Fieldset styled as a grid (the Designer canvas cannot lay it out: use wrapping flex)", None),
     "WF044": ("error", "Video with no <source> (the Designer canvas shows a 75px placeholder box)", "elements.whtml"),
     "WF045": ("warning", "Empty span: build it with data_whtml_builder (native Span), never a custom-tag element, or the Designer canvas shows a 75px box", "elements.whtml"),
+    "WF046": ("error", "Text tag used as a wrapper: a span holding only elements, no text of its own (Webflow builds a text element: use a div)", "elements.whtml"),
+    "WF047": ("warning", "SVG vector-effect (the import drops it and line weights scale with the icon: set it on the shapes after the build)", "elements.whtml"),
 }
 
 # door shown when the rule's matrix row describes the native feature, not the finding
@@ -181,6 +183,7 @@ class PageScan(HTMLParser):
         self.stack = []  # [tag, has_text, inline_child]
         self.runtime = []  # (line, runtime class, own classes)
         self.fieldsets = []  # (line, classes) for WF043
+        self.vector_effects = []  # lines, for WF047
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -209,22 +212,29 @@ class PageScan(HTMLParser):
             self.stack[-1][4] = True
         if "data-svg" in a:
             self.findings.append(("WF038", line, f"data-svg={a['data-svg']}"))
+        if "vector-effect" in a:
+            self.vector_effects.append(line)
+        if self.stack:
+            self.stack[-1][5] += 1
         in_text = any(f[0] in TEXT_TAGS for f in self.stack)
         if in_text and tag in BLOCK_TAGS:
             self.findings.append(("WF037", line, f"<{tag}> in <{next(f[0] for f in reversed(self.stack) if f[0] in TEXT_TAGS)}>"))
         if in_text and tag in INLINE_TAGS and self.stack and self.stack[-1][0] in INLINE_TAGS:
             self.stack[-1][2] = tag
         if tag not in VOID_TAGS:
-            self.stack.append([tag, False, None, line, False])
+            self.stack.append([tag, False, None, line, False, 0, a.get("class") or ""])
 
     def handle_endtag(self, tag):
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
-                t, has_text, child, line, content = self.stack[i]
+                t, has_text, child, line, content, kids, cls = self.stack[i]
                 if has_text and child:
                     self.findings.append(("WF036", line, f"<{child}> inside <{t}> with text"))
                 if t in ("span", "video") and not content:
                     self.findings.append(("WF045", line, "empty <span>") if t == "span" else ("WF044", line, "<video> with no <source>"))
+                # a div is not valid inside a text tag, a button or a summary, so a span wrapper is right there
+                if t == "span" and kids and not has_text and not any(f[0] in TEXT_TAGS | {"button", "summary"} for f in self.stack[:i]):
+                    self.findings.append(("WF046", line, f"<span class=\"{cls}\"> wraps {kids} element(s)"))
                 del self.stack[i:]
                 break
 
@@ -377,6 +387,8 @@ def lint(site, ignore):
             missing = [pp for pp in RUNTIME_DEFAULTS[rc] if pp not in have]
             if missing:
                 findings.append(("WF039", rel, line, f".{rc} on .{'.'.join(own) or '(no class)'}: override {', '.join(missing)}"))
+        if scan.vector_effects:
+            findings.append(("WF047", rel, scan.vector_effects[0], f"{len(scan.vector_effects)} shape(s) on this page"))
         for line, cls in scan.fieldsets:
             if GRID_CLASSES & set(cls):
                 findings.append(("WF043", rel, line, "fieldset ." + ".".join(cls)))

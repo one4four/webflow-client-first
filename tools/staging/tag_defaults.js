@@ -48,6 +48,7 @@ function probe(TAGS, PROPS) {
   const b = await chromium.launch();
   const read = async url => {
     const p = await (await b.newContext({ viewport: { width: +(opt.width || 1440), height: 900 } })).newPage();
+    await require('./real_fonts').realFonts(p);
     await p.goto(url, { waitUntil: 'load', timeout: 30000 });
     return p.evaluate(`(${probe})(${JSON.stringify(TAGS)}, ${JSON.stringify(PROPS)})`);
   };

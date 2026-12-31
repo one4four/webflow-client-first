@@ -17,6 +17,7 @@ const pairs = fs.readFileSync(pairsFile, 'utf8').split('\n').map(l => l.trim().s
   const measure = async url => {
     const c = await b.newContext({ viewport: { width: +W, height: 900 } });
     const p = await c.newPage();
+    await require('./real_fonts').realFonts(p);
     for (let k = 0; k < 2; k++) { try { await p.goto(url, { waitUntil: 'load', timeout: 25000 }); break; } catch (e) {} }
     await p.waitForTimeout(700);
     const r = await p.evaluate(() => ({

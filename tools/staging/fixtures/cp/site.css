@@ -10,3 +10,4 @@ h1{margin:0}p{margin:0}ul{margin:0;padding:0;list-style:none}
 .button:hover{background-color:#0f1e17}
 @media(max-width:991px){.heading-style-h1{font-size:2.75rem}.fixture_grid{grid-template-columns:1fr 1fr}}
 @media(max-width:479px){.heading-style-h1{font-size:2.25rem}.fixture_grid{grid-template-columns:minmax(0px,1fr)}.padding-global{padding-left:1.25rem;padding-right:1.25rem}}
+.fixture_card:hover{background-color:#c9d8cc}.fixture_item:hover{opacity:.5}

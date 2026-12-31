@@ -54,3 +54,15 @@ Limits, so nobody reads a pass as more than it is:
 
 Fixture: `tools/staging/fixtures/` holds a small prototype (`cp/`) and a site copy with the Elevation Health
 faults seeded (`ws/`). Serve both and run each tool against them after changing a tool.
+
+## Hover parity
+
+`node tools/staging/hover_parity.js` hovers every link, button and card twice in the prototype and on staging and compares what changes on the element and inside it. The second hover matters: an interaction built as two separate timelines plays once and then stops. It reports `missing` (the prototype reacts, staging does not) and `plays once`. Usage is in the file's header. Run it after every staging publish.
+
+## Click pass
+
+Hover and rest states do not show what a click does. For every control on both versions, at desktop, tablet and phone, compare three things: the result (what is shown, how many items, whether several can be on), the timing, and the destination. Click form labels too: the words should select the field. Never submit a form that reaches real people.
+
+## Real fonts
+
+`tools/staging/real_fonts.js` gives a Playwright page the site's uploaded fonts when their usual host is blocked. Call `realFonts(page)` before `goto` and `fontsLoaded(page)` after it. The scripts here already do. A check that ran on a stand-in font proves nothing about sizes or line breaks.

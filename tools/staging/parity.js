@@ -148,6 +148,7 @@ function same(prop, a, b) {
   const grab = async (url, width) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
+    await require('./real_fonts').realFonts(page);
     let ok = false;
     for (let k = 0; k < 2 && !ok; k++) { try { const r = await page.goto(url, { waitUntil: 'load', timeout: 30000 }); ok = !!r && r.status() < 400; } catch (e) {} }
     if (!ok) { await ctx.close(); return null; }
