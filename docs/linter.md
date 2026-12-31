@@ -51,6 +51,8 @@ Every rule has a **door**, read from `standard/capability-matrix.json`:
 | WF043 | error | Fieldset styled as a grid: the Designer canvas cannot lay it out (about 1,240 rows on EH). Use wrapping flex |
 | WF044 | error | Video with no `<source>`: the Designer canvas shows a 75px placeholder box. Give it a `<source>` child |
 | WF045 | warning | Empty span: harmless as a native Span (made by `data_whtml_builder`), but a custom-tag (DOM) span gets a 75px box in the Designer canvas. Build it with whtml, never `BY_CUSTOM_TAG` |
+| WF046 | error | Text tag used as a wrapper: a span that holds only elements and no text of its own. Webflow builds a text element, so use a div. Spans inside a text tag, button or summary are left alone, where a div is not valid |
+| WF047 | warning | SVG `vector-effect`: the import drops it, so line weights scale with the icon. Set it on the shapes after the build |
 
 ### Read-back gate (`tools/spec/readback_check.py`)
 The linter checks the spec. The gate checks the build input and the build output:

@@ -7,4 +7,8 @@
 <div class="fixture_grid"><div class="fixture_card">A</div><div class="fixture_card">B</div><div class="fixture_card">C</div></div>
 <a href="#" class="button w-button">Book a call</a>
 </div></div></section>
-</main></div></body></html>
+</main></div>
+<script>/* seeded hovers: cards play once (fault), list items play and reverse (correct), the button has none (fault) */
+document.querySelectorAll('.fixture_card').forEach(e=>{e.addEventListener('mouseenter',()=>{e.style.backgroundColor='#c9d8cc'},{once:true});e.addEventListener('mouseleave',()=>{e.style.backgroundColor=''})});
+document.querySelectorAll('.fixture_item').forEach(e=>{e.addEventListener('mouseenter',()=>{e.style.opacity='.5'});e.addEventListener('mouseleave',()=>{e.style.opacity=''})});
+</script></body></html>
