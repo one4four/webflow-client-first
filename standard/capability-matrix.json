@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-17",
   "about": "What Webflow can do natively, and through which door. status: api = the MCP/Data API can build it; designer = native, but only by hand or the Designer sidebar (goes on the Designer pass list); embed = needs an approved custom-code snippet (CLAUDE.md directive 20); not-native = no native or API route, redesign it; untested = the docs say it may work, test on a sandbox site before relying on it. The linter reads 'lint_rule' to say which door each finding needs. Re-test every 'designer', 'not-native' and 'untested' row when the Webflow MCP changelog moves (README 23, standard/CHANGELOG.md).",
   "statuses": ["api", "designer", "embed", "not-native", "untested"],

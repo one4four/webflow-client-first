@@ -4,6 +4,8 @@ The claude.ai Webflow connector signs in to one workspace at a time, and that si
 
 Use this when a new Webflow build or client site needs Claude to read or build in the Designer, or when the claude.ai connector is already in use for another workspace or client.
 
+**Cloud sessions.** The project-scoped server runs only where Claude Code runs in this folder (Blake's Mac). A session in the cloud cannot start it, so it uses the shared claude.ai Webflow connector instead: read the connection's name and site list first, pass only this project's site id (from `PROJECT.md`) on every call, and never read or write another site. If the site is not in the connector's list, stop and ask Blake.
+
 Setup takes about 10 minutes per project. It contains no secrets: the sign-in is OAuth and is stored locally by Claude Code, never in the repo.
 
 **Fast path:** in a copy of this starter repo, run `scripts/new-project.sh`. It does steps 1 and 2 (writes `.mcp.json` and `PROJECT.md`), then continue at step 3. The manual steps below are the same thing by hand.
